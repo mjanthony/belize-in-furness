@@ -1,0 +1,127 @@
+---
+// PantryFilter — the only island on this site. client:visible.
+// Filters supplier cards client-side by type, region, and ingredient tag.
+// Full list renders server-side; JS only enhances.
+
+interface Supplier {
+  id: string;
+  type: string;
+  region: string;
+  sells: string[];
+}
+
+interface Props {
+  suppliers: Supplier[];
+}
+
+const { suppliers } = Astro.props;
+
+const allTypes = [...new Set(suppliers.map(s => s.type))].sort();
+const allRegions = [...new Set(suppliers.map(s => s.region))].sort();
+const allTags = [...new Set(suppliers.flatMap(s => s.sells))].sort();
+---
+
+<div class="pantry-filter" id="pantry-filter">
+  <form class="filter-form" id="filter-form">
+    <div class="filter-row">
+      <label for="filter-type">Type</label>
+      <select id="filter-type" name="type">
+        <option value="">All types</option>
+        {allTypes.map(t => <option value={t}>{t.charAt(0).toUpperCase() + t.slice(1)}</option>)}
+      </select>
+    </div>
+    <div class="filter-row">
+      <label for="filter-region">Region</label>
+      <select id="filter-region" name="region">
+        <option value="">All regions</option>
+        {allRegions.map(r => <option value={r}>{r}</option>)}
+      </select>
+    </div>
+    <div class="filter-row">
+      <label for="filter-tag">Ingredient</label>
+      <select id="filter-tag" name="tag">
+        <option value="">Any ingredient</option>
+        {allTags.map(t => <option value={t}>{t}</option>)}
+      </select>
+    </div>
+    <button type="reset" class="reset-btn">Clear filters</button>
+  </form>
+  <p class="results-count" id="results-count" aria-live="polite" aria-atomic="true"></p>
+</div>
+
+<script>
+  const form = document.getElementById('filter-form') as HTMLFormElement;
+  const countEl = document.getElementById('results-count') as HTMLParagraphElement;
+  const cards = document.querySelectorAll<HTMLElement>('.supplier-card');
+
+  function applyFilters() {
+    const data = new FormData(form);
+    const type = (data.get('type') as string) || '';
+    const region = (data.get('region') as string) || '';
+    const tag = (data.get('tag') as string) || '';
+
+    let visible = 0;
+    cards.forEach(card => {
+      const matchType = !type || card.dataset.type === type;
+      const matchRegion = !region || card.dataset.region === region;
+      const matchTag = !tag || (card.dataset.sells ?? '').split(',').includes(tag);
+      const show = matchType && matchRegion && matchTag;
+      card.style.display = show ? '' : 'none';
+      if (show) visible++;
+    });
+
+    countEl.textContent = `${visible} supplier${visible === 1 ? '' : 's'} shown`;
+  }
+
+  form.addEventListener('change', applyFilters);
+  form.addEventListener('reset', () => setTimeout(applyFilters, 0));
+
+  // Initial count
+  applyFilters();
+</script>
+
+<style>
+  .pantry-filter {
+    background: var(--color-tag-bg);
+    border: 1px solid var(--color-border);
+    border-radius: 8px;
+    padding: 1rem 1.25rem;
+    margin-bottom: 2rem;
+  }
+
+  .filter-form {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.75rem;
+    align-items: flex-end;
+  }
+
+  .filter-row { display: flex; flex-direction: column; gap: 0.25rem; }
+  .filter-row label { font-size: 0.8rem; font-weight: 600; color: var(--color-text-muted); }
+
+  select {
+    padding: 0.4rem 0.6rem;
+    border: 1px solid var(--color-border);
+    border-radius: 4px;
+    background: var(--color-surface);
+    font-size: 0.9rem;
+    min-width: 10rem;
+  }
+
+  .reset-btn {
+    padding: 0.4rem 0.8rem;
+    background: transparent;
+    border: 1px solid var(--color-border);
+    border-radius: 4px;
+    cursor: pointer;
+    font-size: 0.85rem;
+    color: var(--color-text-muted);
+  }
+  .reset-btn:hover { background: var(--color-surface); }
+
+  .results-count {
+    margin: 0.75rem 0 0;
+    font-size: 0.85rem;
+    color: var(--color-text-muted);
+  }
+</style>

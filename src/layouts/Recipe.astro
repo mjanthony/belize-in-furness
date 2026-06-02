@@ -1,0 +1,146 @@
+---
+import Base from './Base.astro';
+import { getCollection } from 'astro:content';
+
+interface Ingredient {
+  item: string;
+  ukSub?: string;
+  sourcedFrom?: string[];
+}
+
+interface Props {
+  title: string;
+  description: string;
+  servings: number;
+  prepMins: number;
+  cookMins: number;
+  belizeanName?: string;
+  ingredients: Ingredient[];
+  steps: string[];
+  tags: string[];
+  updated: Date;
+}
+
+const { title, description, servings, prepMins, cookMins, belizeanName, ingredients, steps, tags, updated } = Astro.props;
+
+const totalMins = prepMins + cookMins;
+function toISO(mins: number) {
+  const h = Math.floor(mins / 60);
+  const m = mins % 60;
+  return `PT${h > 0 ? `${h}H` : ''}${m > 0 ? `${m}M` : ''}`;
+}
+
+// Load suppliers to resolve sourcedFrom ids
+const allSuppliers = await getCollection('suppliers');
+const supplierMap = Object.fromEntries(allSuppliers.map(s => [s.id, s]));
+
+const jsonLd = {
+  '@context': 'https://schema.org',
+  '@type': 'Recipe',
+  name: title,
+  description,
+  recipeYield: String(servings),
+  prepTime: toISO(prepMins),
+  cookTime: toISO(cookMins),
+  totalTime: toISO(totalMins),
+  recipeIngredient: ingredients.map(i => i.ukSub ? `${i.item} (UK sub: ${i.ukSub})` : i.item),
+  recipeInstructions: steps.map((step, idx) => ({
+    '@type': 'HowToStep',
+    position: idx + 1,
+    text: step,
+  })),
+};
+---
+<Base title={title} description={description}>
+  <article class="recipe" itemscope itemtype="https://schema.org/Recipe">
+    <script type="application/ld+json" set:html={JSON.stringify(jsonLd)} />
+
+    <header class="recipe-header">
+      <h1 itemprop="name">{title}</h1>
+      {belizeanName && <p class="belize-name"><em>{belizeanName}</em></p>}
+      <p class="recipe-desc" itemprop="description">{description}</p>
+      <ul class="recipe-meta">
+        <li><strong>Prep:</strong> {prepMins} min</li>
+        <li><strong>Cook:</strong> {cookMins} min</li>
+        <li><strong>Total:</strong> {totalMins} min</li>
+        <li><strong>Serves:</strong> {servings}</li>
+      </ul>
+      <div class="recipe-tags">
+        {tags.map(tag => <span class="tag">{tag}</span>)}
+      </div>
+    </header>
+
+    <section class="recipe-ingredients">
+      <h2>Ingredients</h2>
+      <ul>
+        {ingredients.map(ing => (
+          <li>
+            <strong>{ing.item}</strong>
+            {ing.ukSub && <span class="uk-sub"> — UK: {ing.ukSub}</span>}
+            {ing.sourcedFrom && ing.sourcedFrom.length > 0 && (
+              <span class="sourced-from">
+                {' '}· Find it at:{' '}
+                {ing.sourcedFrom.map((id, i) => {
+                  const supplier = supplierMap[id];
+                  return supplier
+                    ? <><a href={`/pantry/#${id}`}>{supplier.data.name}</a>{i < (ing.sourcedFrom?.length ?? 0) - 1 ? ', ' : ''}</>
+                    : null;
+                })}
+              </span>
+            )}
+          </li>
+        ))}
+      </ul>
+    </section>
+
+    <section class="recipe-steps">
+      <h2>Method</h2>
+      <ol>
+        {steps.map(step => <li>{step}</li>)}
+      </ol>
+    </section>
+
+    <footer class="recipe-footer">
+      <p>Last updated: <time datetime={updated.toISOString()}>{updated.toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' })}</time></p>
+    </footer>
+  </article>
+</Base>
+
+<style>
+  .recipe { max-width: 52rem; }
+
+  .recipe-header { margin-bottom: 2rem; }
+  .recipe-header h1 { margin: 0 0 0.5rem; font-family: var(--font-serif); font-size: 2rem; }
+  .belize-name { margin: 0 0 0.75rem; color: var(--color-text-muted); }
+  .recipe-desc { margin: 0 0 1rem; font-size: 1.05rem; }
+
+  .recipe-meta {
+    list-style: none;
+    padding: 0;
+    margin: 0 0 1rem;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem 1.5rem;
+    background: var(--color-tag-bg);
+    border-radius: 6px;
+    padding: 0.75rem 1rem;
+    font-size: 0.9rem;
+  }
+  .recipe-meta li { margin: 0; }
+
+  .recipe-tags { display: flex; gap: 0.4rem; flex-wrap: wrap; }
+
+  .recipe-ingredients, .recipe-steps { margin-bottom: 2rem; }
+  .recipe-ingredients h2, .recipe-steps h2 { font-family: var(--font-serif); border-bottom: 1px solid var(--color-border); padding-bottom: 0.3rem; }
+
+  .recipe-ingredients ul { padding-left: 1.2rem; }
+  .recipe-ingredients li { margin-bottom: 0.5rem; }
+  .uk-sub { color: var(--color-text-muted); font-size: 0.9rem; }
+  .sourced-from { font-size: 0.85rem; color: var(--color-text-muted); }
+  .sourced-from a { font-size: 0.85rem; }
+
+  .recipe-steps ol { padding-left: 1.4rem; }
+  .recipe-steps li { margin-bottom: 0.75rem; }
+
+  .recipe-footer { color: var(--color-text-muted); font-size: 0.85rem; border-top: 1px solid var(--color-border); padding-top: 1rem; margin-top: 2rem; }
+</style>

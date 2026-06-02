@@ -1,0 +1,44 @@
+---
+import Base from '../../layouts/Base.astro';
+import SupplierCard from '../../components/SupplierCard.astro';
+import PantryFilter from '../../components/PantryFilter.astro';
+import { getCollection } from 'astro:content';
+
+const suppliers = await getCollection('suppliers');
+const supplierData = suppliers.map(s => ({
+  id: s.id,
+  type: s.data.type,
+  region: s.data.region,
+  sells: s.data.sells,
+}));
+---
+<Base title="Pantry" description="Where to buy Caribbean and Belizean ingredients in the North West of England and online.">
+  <h1>Pantry guide</h1>
+  <p class="intro">Caribbean and Belizean ingredients in the North West — shops, markets, and online. Supplier URLs are marked <strong>TODO verify</strong> until confirmed; treat them as starting points.</p>
+
+  <PantryFilter suppliers={supplierData} />
+
+  <div class="supplier-grid">
+    {suppliers.map(s => (
+      <SupplierCard
+        id={s.id}
+        name={s.data.name}
+        type={s.data.type}
+        sells={s.data.sells}
+        region={s.data.region}
+        url={s.data.url}
+        notes={s.data.notes}
+      />
+    ))}
+  </div>
+</Base>
+
+<style>
+  h1 { font-family: var(--font-serif); font-size: 2rem; margin: 0 0 0.5rem; }
+  .intro { color: var(--color-text-muted); max-width: 48rem; margin-bottom: 1.5rem; }
+  .supplier-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+    gap: 1rem;
+  }
+</style>

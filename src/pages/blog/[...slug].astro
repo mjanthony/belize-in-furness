@@ -1,0 +1,48 @@
+---
+import Base from '../../layouts/Base.astro';
+import { getCollection, render } from 'astro:content';
+
+export async function getStaticPaths() {
+  const posts = await getCollection('posts', ({ data }) => !data.draft);
+  return posts.map(post => ({
+    params: { slug: post.id },
+    props: { post },
+  }));
+}
+
+const { post } = Astro.props;
+const { data } = post;
+const { Content } = await render(post);
+---
+<Base title={data.title} description={data.description}>
+  <article class="blog-post">
+    <header>
+      <h1>{data.title}</h1>
+      <time datetime={data.published.toISOString()}>
+        {data.published.toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' })}
+      </time>
+      <div class="tags">
+        {data.tags.map(tag => <span class="tag">{tag}</span>)}
+      </div>
+    </header>
+    <div class="prose">
+      <Content />
+    </div>
+    <p class="back"><a href="/blog/">&larr; All posts</a></p>
+  </article>
+</Base>
+
+<style>
+  .blog-post { max-width: 48rem; }
+
+  header { margin-bottom: 2rem; }
+  header h1 { font-family: var(--font-serif); font-size: 2rem; margin: 0 0 0.4rem; }
+  header time { font-size: 0.85rem; color: var(--color-text-muted); }
+  .tags { display: flex; gap: 0.4rem; flex-wrap: wrap; margin-top: 0.75rem; }
+
+  .prose { line-height: 1.75; }
+  .prose h2 { font-family: var(--font-serif); margin-top: 2rem; }
+  .prose p { margin: 0 0 1rem; }
+
+  .back { margin-top: 3rem; }
+</style>

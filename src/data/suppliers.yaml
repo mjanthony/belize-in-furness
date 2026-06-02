@@ -1,0 +1,70 @@
+- id: simmer-down-mcr
+  name: Simmer Down Caribbean Foods
+  type: shop
+  region: Manchester
+  sells:
+    - coconut-milk
+    - scotch-bonnet
+    - achiote-paste
+    - plantain
+    - black-beans
+    - rice
+    - allspice
+    - thyme
+  url: https://example.com/simmer-down-mcr # TODO verify
+  notes: Caribbean grocery in South Manchester. Good range of tinned goods and fresh peppers.
+
+- id: tropical-world-mcr
+  name: Tropical World
+  type: market
+  region: Manchester
+  sells:
+    - scotch-bonnet
+    - plantain
+    - coconut-milk
+    - yam
+    - allspice
+  url: https://example.com/tropical-world-mcr # TODO verify
+  notes: Market stall — check days before visiting.
+
+- id: prestons-market-caribbean
+  name: Preston Market Caribbean Stall
+  type: market
+  region: Preston
+  sells:
+    - scotch-bonnet
+    - plantain
+    - coconut-milk
+    - black-beans
+    - rice
+    - thyme
+  notes: Indoor market, weekdays. Ask for the Caribbean section near the south entrance. # TODO verify stall location
+
+- id: world-foods-online
+  name: World Foods Online
+  type: online
+  region: UK-wide
+  sells:
+    - achiote-paste
+    - coconut-milk
+    - scotch-bonnet
+    - black-beans
+    - allspice
+    - recado-rojo
+    - rice
+  url: https://example.com/world-foods-online # TODO verify
+  notes: Ships UK-wide. Good for storecupboard staples in bulk.
+
+- id: africa-foods-uk
+  name: Africa & Caribbean Foods UK
+  type: online
+  region: UK-wide
+  sells:
+    - achiote-paste
+    - plantain
+    - coconut-milk
+    - scotch-bonnet
+    - allspice
+    - yam
+  url: https://example.com/africa-foods-uk # TODO verify
+  notes: Wide range of Caribbean and West African ingredients. Fast delivery.

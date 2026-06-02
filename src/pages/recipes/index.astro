@@ -1,0 +1,35 @@
+---
+import Base from '../../layouts/Base.astro';
+import RecipeCard from '../../components/RecipeCard.astro';
+import { getCollection } from 'astro:content';
+
+const recipes = await getCollection('recipes');
+recipes.sort((a, b) => b.data.updated.getTime() - a.data.updated.getTime());
+---
+<Base title="Recipes" description="Belizean recipes adapted for UK ingredients and measurements.">
+  <h1>Recipes</h1>
+  <p class="intro">Belizean cooking adapted for UK kitchens — UK measurements, UK ingredient alternatives flagged, and links to where you can source the real thing.</p>
+  <div class="card-grid">
+    {recipes.map(recipe => (
+      <RecipeCard
+        title={recipe.data.title}
+        description={recipe.data.description}
+        slug={recipe.id}
+        prepMins={recipe.data.prepMins}
+        cookMins={recipe.data.cookMins}
+        servings={recipe.data.servings}
+        tags={recipe.data.tags}
+      />
+    ))}
+  </div>
+</Base>
+
+<style>
+  h1 { font-family: var(--font-serif); font-size: 2rem; margin: 0 0 0.5rem; }
+  .intro { color: var(--color-text-muted); max-width: 48rem; margin-bottom: 2rem; }
+  .card-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+    gap: 1rem;
+  }
+</style>

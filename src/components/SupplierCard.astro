@@ -1,0 +1,67 @@
+---
+interface Props {
+  id: string;
+  name: string;
+  type: 'shop' | 'market' | 'online';
+  sells: string[];
+  region: string;
+  url?: string;
+  notes?: string;
+}
+
+const { id, name, type, sells, region, url, notes } = Astro.props;
+
+const typeLabel: Record<string, string> = {
+  shop: 'Shop',
+  market: 'Market',
+  online: 'Online',
+};
+---
+<article class="supplier-card" id={id} data-type={type} data-region={region} data-sells={sells.join(',')}>
+  <div class="card-top">
+    <h3>{name}</h3>
+    <span class="type-badge">{typeLabel[type]}</span>
+  </div>
+  <p class="region">{region}</p>
+  {notes && <p class="notes">{notes}</p>}
+  {url && <a href={url} class="supplier-link" target="_blank" rel="noopener noreferrer">Visit website &rarr;</a>}
+  <div class="sells-tags">
+    {sells.map(tag => <span class="tag">{tag}</span>)}
+  </div>
+</article>
+
+<style>
+  .supplier-card {
+    border: 1px solid var(--color-border);
+    border-radius: 8px;
+    background: var(--color-surface);
+    padding: 1.25rem;
+  }
+
+  .card-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.5rem;
+    margin-bottom: 0.25rem;
+  }
+
+  .card-top h3 { margin: 0; font-size: 1rem; font-family: var(--font-sans); }
+
+  .type-badge {
+    font-size: 0.72rem;
+    background: var(--color-tag-bg);
+    border: 1px solid var(--color-border);
+    padding: 0.15rem 0.5rem;
+    border-radius: 99px;
+    white-space: nowrap;
+    color: var(--color-text-muted);
+  }
+
+  .region { margin: 0 0 0.5rem; font-size: 0.85rem; color: var(--color-text-muted); }
+  .notes { margin: 0 0 0.75rem; font-size: 0.85rem; color: var(--color-text-muted); }
+
+  .supplier-link { font-size: 0.85rem; display: inline-block; margin-bottom: 0.75rem; }
+
+  .sells-tags { display: flex; gap: 0.35rem; flex-wrap: wrap; }
+</style>
